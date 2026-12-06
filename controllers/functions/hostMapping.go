@@ -78,6 +78,9 @@ func HostMapping(clientid string) (host string) {
 	if clientid == "889005" {
 		tHost, _ = beego.AppConfig.String("OdomankwaCoopApiBaseUrl")
 	}
+	if clientid == "889006" {
+		tHost, _ = beego.AppConfig.String("HeavenCityCoopApiBaseUrl")
+	}
 
 	return tHost
 }
