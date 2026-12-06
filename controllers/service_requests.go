@@ -7,6 +7,7 @@ import (
 	"msys_api_gateway/controllers/functions"
 	"msys_api_gateway/structs/requests"
 	"msys_api_gateway/structs/responses"
+
 	beego "github.com/beego/beego/v2/server/web"
 
 	gctrace "github.com/msys/go-common/trace"
@@ -104,7 +105,7 @@ func (c *Service_requestsController) ResetPin() {
 	var v requests.ResetPin
 	json.Unmarshal(c.Ctx.Input.RequestBody, &v)
 
-	resp := functions.ResetPin(c.reqCtx(), clientId, v.Number, v.Password, v.NewPassword)
+	resp := functions.ResetPin(c.reqCtx(), clientId, v.Number, v.OldPassword, v.NewPassword)
 	c.Data["json"] = resp
 	c.ServeJSON()
 }
