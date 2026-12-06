@@ -125,7 +125,7 @@ func TestValidHeadersEchoedAndForwarded(t *testing.T) {
 	defer srv.Close()
 
 	h := Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ids := gctrace.FromContext(r.Context())
+		// ids := gctrace.FromContext(r.Context())
 		req := api.NewRequest(srv.URL, "/x", api.POST)
 		client := api.Client{Request: req, Type_: "params"}
 		resp, err := client.SendRequest(r.Context())

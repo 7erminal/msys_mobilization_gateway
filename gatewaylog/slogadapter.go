@@ -6,7 +6,6 @@ package gatewaylog
 import (
 	"context"
 	"log/slog"
-	"time"
 
 	"github.com/beego/beego/v2/core/logs"
 )
@@ -15,15 +14,15 @@ import (
 // default logger. It is registered and enabled in main.go.
 type SlogJSONAdapter struct{}
 
-func (a *SlogJSONAdapter) Init(config string) error { return nil }
-func (a *SlogJSONAdapter) Destroy()                  {}
-func (a *SlogJSONAdapter) Flush()                    {}
+func (a *SlogJSONAdapter) Init(config string) error       { return nil }
+func (a *SlogJSONAdapter) Destroy()                       {}
+func (a *SlogJSONAdapter) Flush()                         {}
+func (a *SlogJSONAdapter) SetFormatter(logs.LogFormatter) {}
 
-// WriteMsg receives the already-formatted message from Beego and re-emits it via
-// slog. Beego performs its own level filtering, so we map to slog levels; the slog
-// handler performs the final level filtering based on its configured level.
-func (a *SlogJSONAdapter) WriteMsg(when time.Time, msg string, level int) error {
-	slog.Log(context.Background(), mapLevel(level), msg,
+// WriteMsg re-emits a Beego log message via slog. Beego performs its own level
+// filtering, while slog performs final filtering based on its configured level.
+func (a *SlogJSONAdapter) WriteMsg(lm *logs.LogMsg) error {
+	slog.Log(context.Background(), mapLevel(lm.Level), lm.Msg,
 		slog.String("service", "gateway"))
 	return nil
 }
@@ -36,7 +35,7 @@ func mapLevel(level int) slog.Level {
 		return slog.LevelWarn
 	case logs.LevelNotice, logs.LevelInfo:
 		return slog.LevelInfo
-	case logs.LevelDebug, logs.LevelTrace:
+	case logs.LevelDebug:
 		return slog.LevelDebug
 	default:
 		return slog.LevelInfo

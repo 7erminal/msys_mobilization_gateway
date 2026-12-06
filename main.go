@@ -2,18 +2,21 @@ package main
 
 import (
 	"net"
+	"net/http"
 	"os"
 	"strings"
 
 	"msys_api_gateway/gatewaylog"
 	"msys_api_gateway/middleware"
+
 	gctrace "github.com/msys/go-common/trace"
+
+	_ "msys_api_gateway/routers"
 
 	"github.com/beego/beego/v2/client/orm"
 	"github.com/beego/beego/v2/core/logs"
 	beego "github.com/beego/beego/v2/server/web"
 	_ "github.com/go-sql-driver/mysql"
-	_ "msys_api_gateway/routers"
 )
 
 func main() {
@@ -22,7 +25,9 @@ func main() {
 	gctrace.Configure(getenv("GATEWAY_LOG_LEVEL", "info"), getenv("GATEWAY_LOG_FORMAT", "json"))
 
 	// Route legacy beego logs through the slog JSON adapter (no call-site changes).
-	logs.Register("slogjson", &gatewaylog.SlogJSONAdapter{})
+	logs.Register("slogjson", func() logs.Logger {
+		return &gatewaylog.SlogJSONAdapter{}
+	})
 	logs.SetLogger("slogjson", "")
 	logs.SetLevel(logs.LevelDebug) // slog performs final level filtering
 
@@ -51,9 +56,9 @@ func main() {
 	}
 
 	// Wrap the Beego HTTP handler with the tracing middleware.
-	beego.BeeApp.Handlers = middleware.Middleware(beego.BeeApp.Handlers, cfg)
-
-	beego.Run()
+	beego.RunWithMiddleWares("", func(next http.Handler) http.Handler {
+		return middleware.Middleware(next, cfg)
+	})
 }
 
 func getenv(k, def string) string {
